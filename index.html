@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dev Toolbox Suite</title>
+<style>
+:root{
+  --bg:#0a0f16;
+  --panel:rgba(255,255,255,0.05);
+  --border:rgba(255,255,255,0.08);
+  --accent:#00ffa3;
+  --accent2:#ff3d81;
+  --accent3:#b388ff;
+  --text:#e8eef7;
+  --muted:#8b98ab;
+  --radius:14px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,select,textarea{font-family:inherit;color:inherit}
+header{padding:26px 16px 8px;text-align:center}
+header h1{font-size:clamp(1.6rem,4.5vw,2.3rem);letter-spacing:.5px}
+header h1 em{font-style:normal;color:var(--accent)}
+header p{color:var(--muted);margin-top:6px;font-size:.95rem}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 4px;-webkit-overflow-scrolling:touch}
+.tabs [role=tab]{
+  flex:none;min-height:44px;padding:10px 18px;
+  background:var(--panel);border:1px solid var(--border);border-radius:999px;
+  color:var(--muted);font-weight:600;font-size:.9rem;cursor:pointer;
+  transition:color .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease;
+}
+.tabs [role=tab]:hover{color:var(--text);border-color:rgba(0,255,163,.4)}
+.tabs [role=tab][aria-selected=true]{color:#04130c;background:var(--accent);border-color:transparent;box-shadow:0 0 12px rgba(0,255,163,.3)}
+main{flex:1;width:100%;max-width:880px;margin:0 auto;padding:12px 16px 30px;display:flex;flex-direction:column;gap:14px}
+.tool{
+  background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px;display:flex;flex-direction:column;gap:12px;
+}
+.tool h2{font-size:1.12rem}
+label{font-size:.82rem;color:var(--muted);display:block}
+textarea,input[type=text],input[type=number],input[type=datetime-local],select{
+  width:100%;margin-top:6px;
+  background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:10px;
+  padding:11px 12px;font-size:.9rem;
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent3);box-shadow:0 0 0 2px rgba(179,136,255,.15)}
+textarea{font-family:var(--mono);resize:vertical;min-height:110px}
+.mono{font-family:var(--mono)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row label{margin:0}
+.btn{
+  min-height:44px;padding:10px 18px;
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  font-weight:600;font-size:.92rem;cursor:pointer;
+  transition:border-color .2s ease,box-shadow .2s ease,color .2s ease,background .2s ease;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#04130c;border-color:transparent;font-weight:700}
+.btn.primary:hover{box-shadow:0 0 14px rgba(0,255,163,.4);color:#04130c}
+.status{font-size:.85rem;min-height:1.25em}
+.status.good{color:var(--accent)}.status.bad{color:var(--accent2)}.status.warn{color:var(--accent3)}
+.out{
+  background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;
+  padding:12px;min-height:60px;max-height:300px;overflow:auto;
+  white-space:pre-wrap;word-break:break-word;font-size:.87rem;line-height:1.5;
+}
+.sep{border:none;border-top:1px solid var(--border);width:100%;margin:4px 0}
+footer{padding:15px;text-align:center;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border)}
+:focus-visible{outline:2px solid var(--accent3);outline-offset:2px}
+@media (max-width:480px){.tool{padding:14px}input[type=number]{width:110px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dev <em>Toolbox</em> Suite</h1>
+  <p>Seven everyday developer tools in one page. Everything runs locally in your browser.</p>
+</header>
+<main>
+  <div class="tabs" role="tablist" aria-label="Tool tabs">
+    <button role="tab" id="tab-json" data-panel="panel-json" aria-selected="true" type="button">JSON</button>
+    <button role="tab" id="tab-b64" data-panel="panel-b64" aria-selected="false" type="button">Base64</button>
+    <button role="tab" id="tab-url" data-panel="panel-url" aria-selected="false" type="button">URL</button>
+    <button role="tab" id="tab-hash" data-panel="panel-hash" aria-selected="false" type="button">Hash</button>
+    <button role="tab" id="tab-ts" data-panel="panel-ts" aria-selected="false" type="button">Timestamp</button>
+    <button role="tab" id="tab-uuid" data-panel="panel-uuid" aria-selected="false" type="button">UUID</button>
+    <button role="tab" id="tab-lorem" data-panel="panel-lorem" aria-selected="false" type="button">Lorem</button>
+  </div>
+
+  <section class="tool" id="panel-json" role="tabpanel" aria-labelledby="tab-json">
+    <h2>JSON formatter and validator</h2>
+    <label for="jsonIn">JSON input</label>
+    <textarea id="jsonIn" class="mono" spellcheck="false" placeholder='{"app":"toolbox","version":1}'></textarea>
+    <div class="row">
+      <button class="btn primary" id="jsonPretty" type="button">Format</button>
+      <button class="btn" id="jsonMin" type="button">Minify</button>
+      <button class="btn" id="jsonCheck" type="button">Validate</button>
+    </div>
+    <p class="status" id="jsonStatus" role="status"></p>
+    <pre class="out mono" id="jsonOut"></pre>
+    <div class="row"><button class="btn" id="jsonCopy" type="button">Copy output</button></div>
+  </section>
+
+  <section class="tool" id="panel-b64" role="tabpanel" aria-labelledby="tab-b64" hidden>
+    <h2>Base64 encode and decode (UTF-8 safe)</h2>
+    <label for="b64In">Text or Base64 input</label>
+    <textarea id="b64In" class="mono" spellcheck="false" placeholder="Hello world!"></textarea>
+    <div class="row">
+      <button class="btn primary" id="b64Enc" type="button">Encode</button>
+      <button class="btn" id="b64Dec" type="button">Decode</button>
+    </div>
+    <p class="status" id="b64Status" role="status"></p>
+    <pre class="out mono" id="b64Out"></pre>
+    <div class="row"><button class="btn" id="b64Copy" type="button">Copy output</button></div>
+  </section>
+
+  <section class="tool" id="panel-url" role="tabpanel" aria-labelledby="tab-url" hidden>
+    <h2>URL encode and decode</h2>
+    <label for="urlIn">Text or encoded URL</label>
+    <textarea id="urlIn" class="mono" spellcheck="false" placeholder="https://example.com/search?q=hello world"></textarea>
+    <div class="row">
+      <button class="btn primary" id="urlEnc" type="button">Encode</button>
+      <button class="btn" id="urlDec" type="button">Decode</button>
+    </div>
+    <p class="status" id="urlStatus" role="status"></p>
+    <pre class="out mono" id="urlOut"></pre>
+    <div class="row"><button class="btn" id="urlCopy" type="button">Copy output</button></div>
+  </section>
+
+  <section class="tool" id="panel-hash" role="tabpanel" aria-labelledby="tab-hash" hidden>
+    <h2>Text hashing (SHA-1 / SHA-256 / SHA-512)</h2>
+    <label for="hashIn">Text to hash</label>
+    <textarea id="hashIn" class="mono" spellcheck="false" placeholder="Type anything to hash..."></textarea>
+    <div class="row">
+      <div>
+        <label for="hashAlg">Algorithm</label>
+        <select id="hashAlg">
+          <option value="SHA-256">SHA-256</option>
+          <option value="SHA-1">SHA-1</option>
+          <option value="SHA-512">SHA-512</option>
+        </select>
+      </div>
+      <button class="btn primary" id="hashGo" type="button">Compute</button>
+    </div>
+    <p class="status" id="hashStatus" role="status"></p>
+    <pre class="out mono" id="hashOut"></pre>
+    <div class="row"><button class="btn" id="hashCopy" type="button">Copy digest</button></div>
+  </section>
+
+  <section class="tool" id="panel-ts" role="tabpanel" aria-labelledby="tab-ts" hidden>
+    <h2>Unix timestamp converter</h2>
+    <label for="tsIn">Unix timestamp (seconds)</label>
+    <div class="row">
+      <input type="number" id="tsIn" inputmode="numeric" placeholder="1735689600" aria-label="Unix timestamp in seconds" style="flex:1;min-width:150px">
+      <button class="btn" id="tsNow" type="button">Now</button>
+      <button class="btn primary" id="tsGo" type="button">Convert</button>
+    </div>
+    <p class="status" id="tsStatus" role="status"></p>
+    <pre class="out" id="tsOut"></pre>
+    <div class="row"><button class="btn" id="tsCopy" type="button">Copy result</button></div>
+    <hr class="sep">
+    <label for="dtIn">Date and time (local)</label>
+    <div class="row">
+      <input type="datetime-local" id="dtIn" aria-label="Local date and time" style="flex:1;min-width:200px">
+      <button class="btn primary" id="dtGo" type="button">To timestamp</button>
+    </div>
+    <p class="status" id="dtStatus" role="status"></p>
+    <pre class="out" id="dtOut"></pre>
+    <div class="row"><button class="btn" id="dtCopy" type="button">Copy timestamp</button></div>
+  </section>
+
+  <section class="tool" id="panel-uuid" role="tabpanel" aria-labelledby="tab-uuid" hidden>
+    <h2>UUID v4 generator</h2>
+    <div class="row">
+      <div>
+        <label for="uuidCount">Count (1-100)</label>
+        <input type="number" id="uuidCount" min="1" max="100" value="5">
+      </div>
+      <button class="btn primary" id="uuidGo" type="button">Generate</button>
+    </div>
+    <p class="status" id="uuidStatus" role="status"></p>
+    <pre class="out mono" id="uuidOut"></pre>
+    <div class="row"><button class="btn" id="uuidCopy" type="button">Copy all</button></div>
+  </section>
+
+  <section class="tool" id="panel-lorem" role="tabpanel" aria-labelledby="tab-lorem" hidden>
+    <h2>Lorem ipsum generator</h2>
+    <div class="row">
+      <div>
+        <label for="loremCount">Paragraphs (1-20)</label>
+        <input type="number" id="loremCount" min="1" max="20" value="3">
+      </div>
+      <button class="btn primary" id="loremGo" type="button">Generate</button>
+    </div>
+    <p class="status" id="loremStatus" role="status"></p>
+    <pre class="out" id="loremOut"></pre>
+    <div class="row"><button class="btn" id="loremCopy" type="button">Copy text</button></div>
+  </section>
+</main>
+<footer>Dev Toolbox Suite — all processing happens locally; nothing is uploaded anywhere.</footer>
+<script>
+"use strict";
+(function(){
+  var $=function(id){return document.getElementById(id);};
+
+  /* ---------- Tabs ---------- */
+  var tabs=Array.prototype.slice.call(document.querySelectorAll("[role=tab]"));
+  tabs.forEach(function(t){
+    t.addEventListener("click",function(){
+      tabs.forEach(function(x){
+        var on=(x===t);
+        x.setAttribute("aria-selected",on?"true":"false");
+        $(x.getAttribute("data-panel")).hidden=!on;
+      });
+    });
+  });
+
+  /* ---------- Copy helper ---------- */
+  function flash(btn,msg){
+    if(!btn)return;
+    if(!btn.dataset.label)btn.dataset.label=btn.textContent;
+    btn.textContent=msg;
+    clearTimeout(btn._t);
+    btn._t=setTimeout(function(){btn.textContent=btn.dataset.label;},1400);
+  }
+  function copyText(text,btn){
+    if(!text){flash(btn,"Nothing to copy");return;}
+    var done=function(){flash(btn,"Copied");};
+    var fail=function(){flash(btn,"Copy failed");};
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done,fail);
+      }else{
+        var ta=document.createElement("textarea");
+        ta.value=text;
+        ta.setAttribute("readonly","");
+        ta.style.position="fixed";
+        ta.style.opacity="0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        done();
+      }
+    }catch(err){fail();}
+  }
+  function setStatus(id,text,cls){
+    var el=$(id);
+    el.textContent=text;
+    el.className="status"+(cls?" "+cls:"");
+  }
+
+  /* ---------- JSON ---------- */
+  function jsonPos(msg,src){
+    var m=msg.match(/position\s+(\d+)/i);
+    if(!m)return null;
+    var pos=parseInt(m[1],10);
+    if(isNaN(pos)||pos<0||pos>src.length)return null;
+    var before=src.slice(0,pos);
+    var line=before.split("\n").length;
+    var nl=before.lastIndexOf("\n");
+    var col=(nl===-1)?pos+1:pos-nl;
+    return{line:line,col:col};
+  }
+  function runJson(mode){
+    var src=$("jsonIn").value;
+    if(!src.trim()){
+      setStatus("jsonStatus","Enter some JSON first.","warn");
+      $("jsonOut").textContent="";
+      return;
+    }
+    try{
+      var val=JSON.parse(src);
+      $("jsonOut").textContent=(mode==="min")?JSON.stringify(val):JSON.stringify(val,null,2);
+      setStatus("jsonStatus","Valid JSON \u2014 parsed without errors.","good");
+    }catch(err){
+      $("jsonOut").textContent="";
+      var msg="Invalid JSON: "+err.message;
+      var p=jsonPos(err.message,src);
+      if(p)msg+=" (line "+p.line+", column "+p.col+")";
+      setStatus("jsonStatus",msg,"bad");
+    }
+  }
+  $("jsonPretty").addEventListener("click",function(){runJson("pretty");});
+  $("jsonMin").addEventListener("click",function(){runJson("min");});
+  $("jsonCheck").addEventListener("click",function(){runJson("check");});
+  $("jsonCopy").addEventListener("click",function(){copyText($("jsonOut").textContent,this);});
+
+  /* ---------- Base64 (UTF-8 safe) ---------- */
+  function b64encode(str){
+    var bytes=new TextEncoder().encode(str),bin="",i;
+    for(i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64decode(b64){
+    var bin=atob(b64.replace(/\s+/g,""));
+    var bytes=new Uint8Array(bin.length),i;
+    for(i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  $("b64Enc").addEventListener("click",function(){
+    var v=$("b64In").value;
+    if(!v){setStatus("b64Status","Enter some text to encode.","warn");return;}
+    try{
+      $("b64Out").textContent=b64encode(v);
+      setStatus("b64Status","Encoded successfully.","good");
+    }catch(err){
+      setStatus("b64Status","Encoding failed: "+err.message,"bad");
+    }
+  });
+  $("b64Dec").addEventListener("click",function(){
+    var v=$("b64In").value;
+    if(!v){setStatus("b64Status","Enter a Base64 string to decode.","warn");return;}
+    try{
+      $("b64Out").textContent=b64decode(v);
+      setStatus("b64Status","Decoded successfully.","good");
+    }catch(err){
+      $("b64Out").textContent="";
+      setStatus("b64Status","Not valid Base64. Check for missing padding or stray characters.","bad");
+    }
+  });
+  $("b64Copy").addEventListener("click",function(){copyText($("b64Out").textContent,this);});
+
+  /* ---------- URL ---------- */
+  $("urlEnc").addEventListener("click",function(){
+    var v=$("urlIn").value;
+    if(!v){setStatus("urlStatus","Enter some text to encode.","warn");return;}
+    try{
+      $("urlOut").textContent=encodeURIComponent(v);
+      setStatus("urlStatus","Encoded successfully.","good");
+    }catch(err){
+      setStatus("urlStatus","Encoding failed: "+err.message,"bad");
+    }
+  });
+  $("urlDec").addEventListener("click",function(){
+    var v=$("urlIn").value;
+    if(!v){setStatus("urlStatus","Enter an encoded string to decode.","warn");return;}
+    try{
+      $("urlOut").textContent=decodeURIComponent(v.replace(/\+/g,"%20"));
+      setStatus("urlStatus","Decoded successfully.","good");
+    }catch(err){
+      $("urlOut").textContent="";
+      setStatus("urlStatus","Malformed percent encoding. Sequences like %ZZ cannot be decoded.","bad");
+    }
+  });
+  $("urlCopy").addEventListener("click",function(){copyText($("urlOut").textContent,this);});
+
+  /* ---------- Hash ---------- */
+  function computeHash(){
+    var input=$("hashIn"),alg=$("hashAlg").value;
+    if(!input.value){
+      setStatus("hashStatus","Enter some text to hash.","warn");
+      return;
+    }
+    try{
+      if(!(window.crypto&&window.crypto.subtle)){
+        setStatus("hashStatus","crypto.subtle is unavailable. Open this page over HTTPS or localhost.","bad");
+        return;
+      }
+      var data=new TextEncoder().encode(input.value);
+      window.crypto.subtle.digest(alg,data).then(function(buf){
+        var bytes=new Uint8Array(buf),hex=[],i;
+        for(i=0;i<bytes.length;i++)hex.push(bytes[i].toString(16).length<2?"0"+bytes[i].toString(16):bytes[i].toString(16));
+        $("hashOut").textContent=hex.join("");
+        setStatus("hashStatus",alg+" digest computed ("+(bytes.length*8)+" bits).","good");
+      }).catch(function(err){
+        setStatus("hashStatus","Hashing failed: "+err.message,"bad");
+      });
+    }catch(err){
+      setStatus("hashStatus","Hashing failed: "+err.message,"bad");
+    }
+  }
+  $("hashGo").addEventListener("click",computeHash);
+  $("hashCopy").addEventListener("click",function(){copyText($("hashOut").textContent,this);});
+
+  /* ---------- Timestamp ---------- */
+  function relative(ms){
+    var diff=(Date.now()-ms)/1000,abs=Math.abs(diff),i;
+    var label=diff>=0?"ago":"from now";
+    var units=[[31536000,"year"],[2592000,"month"],[86400,"day"],[3600,"hour"],[60,"minute"],[1,"second"]];
+    for(i=0;i<units.length;i++){
+      if(abs>=units[i][0]){
+        var v=Math.floor(abs/units[i][0]);
+        return v+" "+units[i][1]+(v>1?"s":"")+" "+label;
+      }
+    }
+    return "just now";
+  }
+  function tsConvert(){
+    var raw=$("tsIn").value.trim();
+    if(!raw){setStatus("tsStatus","Enter a Unix timestamp first.","warn");return;}
+    var n=Number(raw);
+    if(!isFinite(n)){setStatus("tsStatus","Enter a valid number.","bad");return;}
+    var d=new Date(n*1000);
+    if(isNaN(d.getTime())){setStatus("tsStatus","Timestamp is out of range.","bad");return;}
+    $("tsOut").textContent=
+      "Local: "+d.toLocaleString()+"\n"+
+      "UTC: "+d.toUTCString()+"\n"+
+      "ISO 8601: "+d.toISOString()+"\n"+
+      "Relative: "+relative(d.getTime());
+    setStatus("tsStatus","Converted successfully.","good");
+  }
+  $("tsGo").addEventListener("click",tsConvert);
+  $("tsNow").addEventListener("click",function(){
+    $("tsIn").value=String(Math.floor(Date.now()/1000));
+    tsConvert();
+  });
+  $("tsCopy").addEventListener("click",function(){copyText($("tsOut").textContent,this);});
+  $("dtGo").addEventListener("click",function(){
+    var v=$("dtIn").value;
+    if(!v){setStatus("dtStatus","Pick a date and time first.","warn");return;}
+    var d=new Date(v);
+    if(isNaN(d.getTime())){setStatus("dtStatus","Could not parse that date.","bad");return;}
+    $("dtOut").textContent=
+      "Unix (seconds): "+Math.floor(d.getTime()/1000)+"\n"+
+      "Unix (milliseconds): "+d.getTime()+"\n"+
+      "ISO 8601: "+d.toISOString();
+    setStatus("dtStatus","Converted successfully.","good");
+  });
+  $("dtCopy").addEventListener("click",function(){copyText($("dtOut").textContent,this);});
+
+  /* ---------- UUID v4 ---------- */
+  function uuidV4(){
+    if(window.crypto&&crypto.randomUUID){
+      return crypto.randomUUID();
+    }
+    var b=new Uint8Array(16);
+    crypto.getRandomValues(b);
+    b[6]=(b[6]&0x0f)|0x40;
+    b[8]=(b[8]&0x3f)|0x80;
+    var h=[],i;
+    for(i=0;i<16;i++){
+      var s=b[i].toString(16);
+      h.push(s.length<2?"0"+s:s);
+    }
+    return h.slice(0,4).join("")+"-"+h.slice(4,6).join("")+"-"+h.slice(6,8).join("")+"-"+h.slice(8,10).join("")+"-"+h.slice(10,16).join("");
+  }
+  $("uuidGo").addEventListener("click",function(){
+    var n=parseInt($("uuidCount").value,10);
+    if(isNaN(n))n=5;
+    n=Math.max(1,Math.min(100,n));
+    $("uuidCount").value=String(n);
+    var out=[],i;
+    for(i=0;i<n;i++)out.push(uuidV4());
+    $("uuidOut").textContent=out.join("\n");
+    setStatus("uuidStatus",n+" UUID"+(n>1?"s":"")+" generated.","good");
+  });
+  $("uuidCopy").addEventListener("click",function(){copyText($("uuidOut").textContent,this);});
+
+  /* ---------- Lorem ipsum ---------- */
+  var WORDS=("lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt in culpa qui officia deserunt mollit anim id est laborum").split(" ");
+  function randInt(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+  function makeSentence(minW,maxW){
+    var n=randInt(minW,maxW),w=[],i;
+    for(i=0;i<n;i++)w.push(WORDS[randInt(0,WORDS.length-1)]);
+    var s=w.join(" ");
+    return s.charAt(0).toUpperCase()+s.slice(1)+".";
+  }
+  function makeParagraph(first){
+    var parts=[];
+    if(first)parts.push("Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.");
+    var n=randInt(3,6),i;
+    for(i=0;i<n;i++)parts.push(makeSentence(6,14));
+    return parts.join(" ");
+  }
+  $("loremGo").addEventListener("click",function(){
+    var n=parseInt($("loremCount").value,10);
+    if(isNaN(n))n=3;
+    n=Math.max(1,Math.min(20,n));
+    $("loremCount").value=String(n);
+    var out=[],i;
+    for(i=0;i<n;i++)out.push(makeParagraph(i===0));
+    $("loremOut").textContent=out.join("\n\n");
+    setStatus("loremStatus",n+" paragraph"+(n>1?"s":"")+" generated.","good");
+  });
+  $("loremCopy").addEventListener("click",function(){copyText($("loremOut").textContent,this);});
+})();
+</script>
+</body>
+</html>
